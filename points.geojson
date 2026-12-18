@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Точка 1: Терраса р. Белой",
+        "desc": "Аллювиальные отложения, суглинки и галечник"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [55.945, 52.962]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Точка 2: Долина р. Мелеуз",
+        "desc": "Эрозионный врез, обнажение коренных пород"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [55.915, 52.955]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Точка 3: Карстовое проявление",
+        "desc": "Поверхностная карстовая воронка"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [55.985, 52.985]
+      }
+    }
+  ]
+}

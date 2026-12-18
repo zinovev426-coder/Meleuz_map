@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Мелеузовский район — GeoTIFF Viewer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Шрифт Rubik -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet + GeoRaster + Тепловая карта -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/proj4@2.11.0/dist/proj4.js"></script>
+  <script src="https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js"></script>
+  <script src="https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/georaster-layer-for-leaflet.min.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Фиолетовая шапка сайта с меню -->
+  <header class="layer-controls">
+    <!-- Ссылки, SAGA GIS и полный экран -->
+    <div class="layer-group">
+      <button type="button" id="saga-btn" class="layer-btn saga-btn">🧰 SAGA GIS</button>
+      <button type="button" id="fullscreen-btn" class="layer-btn" title="Полный экран">⛶</button>
+      <a class="nav-link" href="info.html">О проекте</a>
+      <a class="nav-link" href="https://ru.wikipedia.org/wiki/Геология_Башкортостана" target="_blank" rel="noopener">Геология РБ</a>
+      <a class="nav-link" href="https://ru.wikipedia.org/wiki/Мелеузовский_район" target="_blank" rel="noopener">Википедия</a>
+    </div>
+    <div class="logo">🗺 Мелеузовский район</div>
+
+    <div id="raster-buttons" class="raster-group"></div>
+
+    <!-- Векторные слои -->
+    <!-- Векторные слои -->
+    <div class="layer-group">
+      <button type="button" class="layer-btn" data-vector="points">Точки</button>
+      <button type="button" class="layer-btn" data-vector="lines">Линии</button>
+      <button type="button" class="layer-btn" data-vector="polygons">Полигоны</button>
+      <button type="button" id="clear-vectors" class="layer-btn">Очистить</button>
+      <button type="button" id="toggle-labels" class="layer-btn">Подписи</button>
+      <button type="button" id="toggle-symbols" class="layer-btn">Знаки ★/┅</button>
+    </div>
+
+    <!-- Новые слои: подложки и тепловая карта -->
+    <div class="layer-group">
+      <button type="button" class="layer-btn" data-extra="satellite">Спутник</button>
+      <button type="button" class="layer-btn" data-extra="topo">Высотная</button>
+      <button type="button" class="layer-btn" data-extra="heat">Тепловая</button>
+    </div>
+    <!-- Фильтры и сетка координат (Шаг 16) -->
+    <div class="layer-group">
+      <button type="button" id="filter-bright" class="layer-btn">Яркость +</button>
+      <button type="button" id="filter-contrast" class="layer-btn">Контраст</button>
+      <button type="button" id="toggle-grid" class="layer-btn">Сетка</button>
+    </div>
+
+    <!-- Ссылки и полный экран -->
+    <div class="layer-group">
+      <button type="button" id="fullscreen-btn" class="layer-btn" title="Полный экран">⛶</button>
+      <a class="nav-link" href="info.html">О проекте</a>
+      <a class="nav-link" href="https://ru.wikipedia.org/wiki/Геология_Башкортостана" target="_blank" rel="noopener">Геология РБ</a>
+      <a class="nav-link" href="https://ru.wikipedia.org/wiki/Мелеузовский_район" target="_blank" rel="noopener">Википедия</a>
+    </div>
+  </header>
+
+  <!-- Карта -->
+  <div id="map"></div>
+
+ <!-- Инфо-панель + площадь + прозрачность + координаты + палитра -->
+  <div class="info" id="info">
+    <h4>GeoTIFF Viewer</h4>
+    <div id="active-file">Файл: не выбран</div>
+    <div class="area-info" id="area-info">Площадь: —</div>
+
+    <div class="opacity-control">
+      <label for="opacity-slider">Прозрачность: <span id="opacity-value">90%</span></label>
+      <input type="range" id="opacity-slider" min="0" max="100" value="90">
+    </div>
+
+    <div class="coords" id="coords">Координаты: наведите на карту</div>
+
+    <!-- Палитра цвета полигонов (Шаг 29) -->
+    <details class="palette-box">
+      <summary>🎨 Цвет полигонов</summary>
+      <div class="palette-controls">
+        <label>Заливка <input type="color" id="fillColor" value="#00c853"></label>
+        <label>Граница <input type="color" id="strokeColor" value="#1b5e20"></label>
+        <label>Прозрачн. <input type="range" id="fillOpacity" min="0" max="100" value="40"></label>
+        <label>Толщина <input type="range" id="strokeWidth" min="1" max="10" value="2"></label>
+        <button type="button" id="resetPalette">Сбросить цвета</button>
+      </div>
+    </details>
+  </div>
+
+    <div class="opacity-control">
+      <label for="opacity-slider">Прозрачность: <span id="opacity-value">90%</span></label>
+      <input type="range" id="opacity-slider" min="0" max="100" value="90">
+    </div>
+
+    <div class="coords" id="coords">Координаты: наведите на карту</div>
+  </div>
+
+  <!-- Легенда векторных объектов (слева внизу) -->
+  <div class="vector-legend" id="vector-legend">
+    <h4>Легенда</h4>
+    <div class="v-item"><span class="v-box" style="background: rgba(229, 57, 53, 0.7); border-color: #b71c1c;"></span> A — лес</div>
+    <div class="v-item"><span class="v-box" style="background: rgba(67, 160, 71, 0.7); border-color: #1b5e20;"></span> B — луг</div>
+    <div class="v-item"><span class="v-box" style="background: rgba(57, 73, 171, 0.7); border-color: #1a237e;"></span> C — водоём</div>
+    <div class="v-item"><span class="v-box" style="background: rgba(253, 216, 53, 0.75); border-color: #f57f17;"></span> D — пашня</div>
+    <div class="v-item"><span class="v-dot"></span> Точки</div>
+    <div class="v-item"><span class="v-line"></span> Линии</div>
+  </div>
+
+  <!-- Численный масштаб над масштабной линейкой -->
+  <div class="numeric-scale" id="numeric-scale">1 : 500 000</div>
+
+  <!-- Динамическая легенда для SRTM / NDVI / Umbra (справа внизу) -->
+  <div class="legend" id="legend" style="display: none;">
+    <h4 id="legend-title">Легенда</h4>
+    <div class="legend-bar" id="legend-bar"></div>
+    <div class="legend-labels">
+      <span id="legend-min">Низко</span>
+      <span id="legend-max">Высоко</span>
+    </div>
+  </div>
+<!-- Окно выбора слоёв SAGA GIS (Шаг 31) -->
+  <div id="saga-panel" class="saga-panel hidden">
+    <div class="saga-head">
+      <b>🧰 SAGA GIS — что добавить на карту</b>
+      <button type="button" id="saga-close" class="saga-close" title="Закрыть">✕</button>
+    </div>
+    <div class="saga-cols"><span>Слой</span><span>Прозрачность</span></div>
+    <div id="saga-list"></div>
+    <div class="saga-foot">
+      <button type="button" id="saga-apply" class="saga-apply">Добавить на карту</button>
+      <button type="button" id="saga-clear">Убрать всё</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

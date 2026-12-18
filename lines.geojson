@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Линия геоморфологического профиля А–Б",
+        "desc": "Поперечный профиль через долину реки"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [55.88, 52.96],
+          [55.94, 52.96],
+          [56.01, 52.96]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Участок русла р. Белая",
+        "desc": "Меандрирующее русло"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [55.96, 52.91],
+          [55.965, 52.94],
+          [55.95, 52.97],
+          [55.945, 53.01]
+        ]
+      }
+    }
+  ]
+}
